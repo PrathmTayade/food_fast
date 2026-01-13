@@ -21,8 +21,8 @@ function TabIcon({ icon, focused, badge }: TabIconProps) {
           tintColor={focused ? '#FE8C00' : '#878787'}
         />
         {badge && badge > 0 ? (
-          <View className="absolute -top-2 -right-3 bg-primary min-w-[18px] h-[18px] rounded-full items-center justify-center px-1">
-            <Text className="text-white text-[10px] font-bold">{badge > 99 ? '99+' : badge}</Text>
+          <View className="bg-primary absolute -right-3 -top-2 h-[18px] min-w-[18px] items-center justify-center rounded-full px-1">
+            <Text className="text-[10px] font-bold text-white">{badge > 99 ? '99+' : badge}</Text>
           </View>
         ) : null}
       </View>
@@ -87,7 +87,9 @@ export default function TabsLayout() {
         name="cart"
         options={{
           title: 'Cart',
-          tabBarIcon: ({ focused }) => <TabIcon icon={icons.bag} focused={focused} badge={cartItemCount} />,
+          tabBarIcon: ({ focused }) => (
+            <TabIcon icon={icons.bag} focused={focused} badge={cartItemCount} />
+          ),
         }}
       />
       <Tabs.Screen

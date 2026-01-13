@@ -41,12 +41,8 @@ export default function PromoModal({
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <BlurView intensity={20} tint="dark" className="flex-1 items-center justify-center">
-        <TouchableOpacity
-          className="absolute inset-0"
-          activeOpacity={1}
-          onPress={onClose}
-        />
-        
+        <TouchableOpacity className="absolute inset-0" activeOpacity={1} onPress={onClose} />
+
         <View className="mx-6 w-full max-w-sm overflow-hidden rounded-3xl bg-white shadow-2xl">
           {/* Header with gradient background */}
           <View className="bg-primary items-center px-6 pb-8 pt-6">
@@ -69,15 +65,14 @@ export default function PromoModal({
             <Text className="paragraph-medium mb-3 text-center text-gray-100">
               This code will be applied to your cart
             </Text>
-            
+
             {/* Promo Code Box with Copy Button */}
-            <TouchableOpacity 
+            <TouchableOpacity
               onPress={handleCopyCode}
               activeOpacity={0.7}
-              className="mb-2 flex-row items-center justify-center rounded-xl border-2 border-dashed border-primary/30 bg-primary/5 px-4 py-3"
-            >
+              className="border-primary/30 bg-primary/5 mb-2 flex-row items-center justify-center rounded-xl border-2 border-dashed px-4 py-3">
               <Text className="h3-bold text-primary tracking-widest">{promoCode}</Text>
-              <View className="ml-3 rounded-lg bg-primary/10 p-1.5">
+              <View className="bg-primary/10 ml-3 rounded-lg p-1.5">
                 <Image
                   source={copied ? icons.check : icons.pencil}
                   className="size-4"
@@ -86,7 +81,7 @@ export default function PromoModal({
                 />
               </View>
             </TouchableOpacity>
-            <Text className="small-regular text-gray-100 mb-4 text-center">
+            <Text className="small-regular mb-4 text-center text-gray-100">
               {copied ? '✓ Copied to clipboard!' : 'Tap to copy code'}
             </Text>
 
@@ -110,10 +105,7 @@ export default function PromoModal({
               />
             </TouchableOpacity>
 
-            <TouchableOpacity
-              onPress={onClose}
-              className="items-center py-2"
-              activeOpacity={0.7}>
+            <TouchableOpacity onPress={onClose} className="items-center py-2" activeOpacity={0.7}>
               <Text className="paragraph-medium text-gray-100">Maybe Later</Text>
             </TouchableOpacity>
           </View>

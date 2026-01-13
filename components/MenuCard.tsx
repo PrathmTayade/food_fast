@@ -1,6 +1,6 @@
 import { View, Text, Image, TouchableOpacity, Animated } from 'react-native';
 import { router } from 'expo-router';
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 import { icons } from '@/constants';
 import { MenuItem } from '@/types';
 import { useCartStore } from '@/store/cart.store';
@@ -10,15 +10,17 @@ interface MenuCardProps {
 }
 
 export default function MenuCard({ item }: MenuCardProps) {
-  const addItem = useCartStore((state) => state.addItem);
-  const [showAdded, setShowAdded] = useState(false);
+  const { addItem, items, increaseQty, decreaseQty } = useCartStore();
   const scaleAnim = useRef(new Animated.Value(1)).current;
-  const fadeAnim = useRef(new Animated.Value(0)).current;
+
+  // Find item in cart
+  const cartItem = items.find((i) => i.id === item.$id && !i.customizations?.length);
+  const quantity = cartItem?.quantity || 0;
 
   const handleAddToCart = () => {
     // Get category name
     const categoryName = typeof item.category === 'string' ? item.category : item.category?.name;
-    
+
     addItem({
       id: item.$id,
       name: item.name,
@@ -27,37 +29,33 @@ export default function MenuCard({ item }: MenuCardProps) {
       category: categoryName,
     });
 
-    // Trigger animations
-    setShowAdded(true);
-    
-    // Scale animation on button
+    // Scale bounce animation on button
     Animated.sequence([
       Animated.timing(scaleAnim, {
-        toValue: 1.3,
-        duration: 150,
+        toValue: 0.8,
+        duration: 100,
         useNativeDriver: true,
       }),
-      Animated.timing(scaleAnim, {
+      Animated.spring(scaleAnim, {
+        toValue: 1.15,
+        friction: 3,
+        tension: 200,
+        useNativeDriver: true,
+      }),
+      Animated.spring(scaleAnim, {
         toValue: 1,
-        duration: 150,
+        friction: 5,
         useNativeDriver: true,
       }),
     ]).start();
+  };
 
-    // Fade in/out the "Added!" text
-    Animated.sequence([
-      Animated.timing(fadeAnim, {
-        toValue: 1,
-        duration: 200,
-        useNativeDriver: true,
-      }),
-      Animated.delay(800),
-      Animated.timing(fadeAnim, {
-        toValue: 0,
-        duration: 300,
-        useNativeDriver: true,
-      }),
-    ]).start(() => setShowAdded(false));
+  const handleIncrease = () => {
+    increaseQty(item.$id);
+  };
+
+  const handleDecrease = () => {
+    decreaseQty(item.$id);
   };
 
   const handlePress = () => {
@@ -70,55 +68,102 @@ export default function MenuCard({ item }: MenuCardProps) {
   return (
     <TouchableOpacity
       onPress={handlePress}
-      className="mb-6 w-[47%] overflow-visible"
+      activeOpacity={0.7}
+      className="mb-4 w-[48%]"
       accessibilityLabel={`View ${item.name} details`}>
       {/* Card Container */}
-      <View className="mt-14 rounded-3xl bg-white px-3 pb-4 pt-16 shadow-md shadow-black/10">
-        {/* Floating Image */}
-        <View className="absolute -top-12 left-0 right-0 items-center">
-          <View className="bg-primary/5 rounded-full p-2">
-            <Image source={{ uri: item.image_url }} className="size-24" resizeMode="contain" />
+      <View 
+        className="rounded-2xl bg-white overflow-hidden"
+        style={{
+          shadowColor: '#000',
+          shadowOffset: { width: 0, height: 2 },
+          shadowOpacity: 0.06,
+          shadowRadius: 8,
+          elevation: 3,
+          borderWidth: 1,
+          borderColor: '#f3f4f6',
+        }}
+      >
+        {/* Image Section */}
+        <View className="relative">
+          <Image 
+            source={{ uri: item.image_url }} 
+            className="w-full h-32" 
+            resizeMode="cover" 
+          />
+          {/* Rating Badge */}
+          <View className="absolute top-2 left-2 bg-white/90 px-2 py-0.5 rounded-full flex-row items-center gap-1">
+            <Image source={icons.star} className="size-3" resizeMode="contain" tintColor="#FE8C00" />
+            <Text className="text-[10px] font-semibold text-dark-100">{item.rating}</Text>
           </View>
         </View>
 
         {/* Content */}
-        <Text className="paragraph-bold text-dark-100 text-center" numberOfLines={1}>
-          {item.name}
-        </Text>
+        <View className="p-3">
+          <Text className="font-semibold text-dark-100 text-sm" numberOfLines={1}>
+            {item.name}
+          </Text>
 
-        <View className="mt-1 flex-row items-center justify-center gap-1">
-          <Image source={icons.star} className="size-4" resizeMode="contain" tintColor="#FE8C00" />
-          <Text className="body-medium text-gray-100">{item.rating}</Text>
-        </View>
+          {/* Price and Add Button */}
+          <View className="mt-2 flex-row items-center justify-between">
+            <Text className="text-lg font-bold text-primary">₹{item.price.toFixed(0)}</Text>
 
-        <View className="mt-3 w-full flex-row items-center justify-between">
-          <Text className="base-bold text-dark-100">₹{item.price.toFixed(0)}</Text>
-
-          <View className="items-center">
-            {showAdded && (
-              <Animated.View 
-                style={{ opacity: fadeAnim }}
-                className="absolute -top-6 bg-green-500 px-2 py-1 rounded-full"
-              >
-                <Text className="text-white text-[10px] font-bold">Added!</Text>
+            {quantity > 0 ? (
+              /* Quantity Controls */
+              <View className="flex-row items-center gap-2 bg-primary/10 rounded-full px-1 py-0.5">
+                <TouchableOpacity
+                  onPress={(e) => {
+                    e.stopPropagation();
+                    handleDecrease();
+                  }}
+                  className="flex-center size-7 rounded-full bg-white"
+                  accessibilityLabel="Decrease quantity">
+                  <Image
+                    source={icons.minus}
+                    className="size-3"
+                    resizeMode="contain"
+                    tintColor="#FE8C00"
+                  />
+                </TouchableOpacity>
+                
+                <Text className="text-sm font-bold text-primary min-w-[20px] text-center">
+                  {quantity}
+                </Text>
+                
+                <TouchableOpacity
+                  onPress={(e) => {
+                    e.stopPropagation();
+                    handleIncrease();
+                  }}
+                  className="flex-center size-7 rounded-full bg-primary"
+                  accessibilityLabel="Increase quantity">
+                  <Image
+                    source={icons.plus}
+                    className="size-3"
+                    resizeMode="contain"
+                    tintColor="#fff"
+                  />
+                </TouchableOpacity>
+              </View>
+            ) : (
+              /* Add Button */
+              <Animated.View style={{ transform: [{ scale: scaleAnim }] }}>
+                <TouchableOpacity
+                  onPress={(e) => {
+                    e.stopPropagation();
+                    handleAddToCart();
+                  }}
+                  className="flex-center size-8 rounded-full bg-primary"
+                  accessibilityLabel={`Add ${item.name} to cart`}>
+                  <Image
+                    source={icons.plus}
+                    className="size-3.5"
+                    resizeMode="contain"
+                    tintColor="#fff"
+                  />
+                </TouchableOpacity>
               </Animated.View>
             )}
-            <Animated.View style={{ transform: [{ scale: scaleAnim }] }}>
-              <TouchableOpacity
-                onPress={(e) => {
-                  e.stopPropagation();
-                  handleAddToCart();
-                }}
-                className={`flex-center size-9 rounded-full ${showAdded ? 'bg-green-500' : 'bg-primary'}`}
-                accessibilityLabel={`Add ${item.name} to cart`}>
-                <Image 
-                  source={showAdded ? icons.check : icons.plus} 
-                  className="size-4" 
-                  resizeMode="contain" 
-                  tintColor="#fff" 
-                />
-              </TouchableOpacity>
-            </Animated.View>
           </View>
         </View>
       </View>

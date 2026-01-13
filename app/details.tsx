@@ -1,4 +1,12 @@
-import { View, Text, Image, ScrollView, TouchableOpacity, ActivityIndicator, Animated } from 'react-native';
+import {
+  View,
+  Text,
+  Image,
+  ScrollView,
+  TouchableOpacity,
+  ActivityIndicator,
+  Animated,
+} from 'react-native';
 import { useLocalSearchParams, router } from 'expo-router';
 import { useState, useEffect, useRef } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -17,7 +25,7 @@ export default function Details() {
   const [loading, setLoading] = useState(true);
   const [quantity, setQuantity] = useState(1);
   const [addedToCart, setAddedToCart] = useState(false);
-  
+
   const scaleAnim = useRef(new Animated.Value(1)).current;
   const checkAnim = useRef(new Animated.Value(0)).current;
 
@@ -58,7 +66,7 @@ export default function Details() {
 
     // Show success animation
     setAddedToCart(true);
-    
+
     // Button scale animation
     Animated.sequence([
       Animated.timing(scaleAnim, {
@@ -116,76 +124,122 @@ export default function Details() {
           <CustomHeader title="Details" rightComponent={<CartButton />} />
         </View>
 
-        {/* Food Image */}
-        <View className="mx-5 items-center rounded-3xl bg-white py-8 shadow-sm shadow-black/5">
-          <View className="bg-primary/5 rounded-full p-4">
-            <Image source={{ uri: item.image_url }} className="size-48" resizeMode="contain" />
+        {/* Food Image - Full Width Hero */}
+        <View 
+          className="mx-4 overflow-hidden rounded-2xl bg-white"
+          style={{
+            shadowColor: '#000',
+            shadowOffset: { width: 0, height: 2 },
+            shadowOpacity: 0.08,
+            shadowRadius: 12,
+            elevation: 4,
+            borderWidth: 1,
+            borderColor: '#f3f4f6',
+          }}
+        >
+          <Image 
+            source={{ uri: item.image_url }} 
+            className="w-full h-64" 
+            resizeMode="cover" 
+          />
+          
+          {/* Floating badge */}
+          <View className="absolute top-3 right-3 bg-white/90 px-2.5 py-1 rounded-full flex-row items-center gap-1 border border-gray-100">
+            <Image source={icons.star} className="size-3.5" resizeMode="contain" tintColor="#FE8C00" />
+            <Text className="text-dark-100 text-xs font-bold">{item.rating}</Text>
           </View>
         </View>
 
         {/* Food Info */}
         <View className="mt-6 px-5">
-          <View className="flex-between flex-row">
-            <Text className="h1-bold text-dark-100 flex-1" numberOfLines={2}>
-              {item.name}
-            </Text>
-            <Text className="h1-bold text-primary">₹{item.price.toFixed(0)}</Text>
+          <View className="flex-row items-start justify-between">
+            <View className="flex-1 mr-4">
+              <Text className="h1-bold text-dark-100" numberOfLines={2}>
+                {item.name}
+              </Text>
+              {/* Category tag */}
+              {item.category && (
+                <View className="mt-2 self-start bg-primary/10 px-3 py-1 rounded-full">
+                  <Text className="text-xs font-semibold text-primary">
+                    {typeof item.category === 'string' ? item.category : item.category?.name}
+                  </Text>
+                </View>
+              )}
+            </View>
+            <View className="items-end">
+              <Text className="text-xs text-gray-400">Price</Text>
+              <Text className="h1-bold text-primary">₹{item.price.toFixed(0)}</Text>
+            </View>
           </View>
 
-          {/* Rating */}
-          <View className="mt-2 flex-row items-center gap-2">
-            <Image
-              source={icons.star}
-              className="size-5"
-              resizeMode="contain"
-              tintColor="#FE8C00"
-            />
-            <Text className="paragraph-semibold text-dark-100">{item.rating}</Text>
+          {/* Rating - Enhanced */}
+          <View className="mt-4 flex-row items-center gap-3">
+            <View className="flex-row items-center gap-1.5 bg-amber-50 px-3 py-1.5 rounded-full">
+              <Image
+                source={icons.star}
+                className="size-4"
+                resizeMode="contain"
+                tintColor="#F59E0B"
+              />
+              <Text className="font-bold text-amber-600">{item.rating}</Text>
+            </View>
             <Text className="paragraph-medium text-gray-100">
               ({Math.floor(Math.random() * 500) + 50} reviews)
             </Text>
           </View>
 
-          {/* Description */}
-          <Text className="paragraph-medium mt-4 leading-6 text-gray-100">
-            {item.description ||
-              'A delicious meal prepared with fresh ingredients and served with love. Perfect for satisfying your cravings!'}
-          </Text>
+          {/* Description - Enhanced */}
+          <View className="mt-5 bg-gray-50 rounded-2xl p-4">
+            <Text className="paragraph-bold text-dark-100 mb-2">About this dish</Text>
+            <Text className="paragraph-medium leading-6 text-gray-100">
+              {item.description ||
+                'A delicious meal prepared with fresh ingredients and served with love. Perfect for satisfying your cravings!'}
+            </Text>
+          </View>
 
-          {/* Nutrition Info */}
-          <View className="mt-6 flex-row gap-4">
-            <View className="flex-1 items-center rounded-2xl bg-white p-4 shadow-sm shadow-black/5">
-              <Image
-                source={icons.clock}
-                className="mb-2 size-6"
-                resizeMode="contain"
-                tintColor="#FE8C00"
-              />
+          {/* Nutrition Info - Enhanced */}
+          <View className="mt-5">
+            <Text className="paragraph-bold text-dark-100 mb-3">Nutrition Info</Text>
+            <View className="flex-row gap-3">
+            <View className="flex-1 items-center rounded-2xl bg-orange-50 border border-orange-100 p-4">
+              <View className="bg-orange-100 rounded-full p-2 mb-2">
+                <Image
+                  source={icons.clock}
+                  className="size-5"
+                  resizeMode="contain"
+                  tintColor="#F97316"
+                />
+              </View>
               <Text className="paragraph-bold text-dark-100">{item.calories || 350}</Text>
-              <Text className="body-regular text-gray-100">Calories</Text>
+              <Text className="text-xs text-gray-400">Calories</Text>
             </View>
 
-            <View className="flex-1 items-center rounded-2xl bg-white p-4 shadow-sm shadow-black/5">
-              <Image
-                source={icons.star}
-                className="mb-2 size-6"
-                resizeMode="contain"
-                tintColor="#FE8C00"
-              />
+            <View className="flex-1 items-center rounded-2xl bg-green-50 border border-green-100 p-4">
+              <View className="bg-green-100 rounded-full p-2 mb-2">
+                <Image
+                  source={icons.star}
+                  className="size-5"
+                  resizeMode="contain"
+                  tintColor="#22C55E"
+                />
+              </View>
               <Text className="paragraph-bold text-dark-100">{item.protein || 25}g</Text>
-              <Text className="body-regular text-gray-100">Protein</Text>
+              <Text className="text-xs text-gray-400">Protein</Text>
             </View>
 
-            <View className="flex-1 items-center rounded-2xl bg-white p-4 shadow-sm shadow-black/5">
-              <Image
-                source={icons.clock}
-                className="mb-2 size-6"
-                resizeMode="contain"
-                tintColor="#FE8C00"
-              />
+            <View className="flex-1 items-center rounded-2xl bg-blue-50 border border-blue-100 p-4">
+              <View className="bg-blue-100 rounded-full p-2 mb-2">
+                <Image
+                  source={icons.clock}
+                  className="size-5"
+                  resizeMode="contain"
+                  tintColor="#3B82F6"
+                />
+              </View>
               <Text className="paragraph-bold text-dark-100">15-20</Text>
-              <Text className="body-regular text-gray-100">Minutes</Text>
+              <Text className="text-xs text-gray-400">Minutes</Text>
             </View>
+          </View>
           </View>
 
           {/* Quantity Selector */}
@@ -227,20 +281,19 @@ export default function Details() {
           <Text className="h3-bold text-primary">₹{(item.price * quantity).toFixed(0)}</Text>
         </View>
         <Animated.View style={{ transform: [{ scale: scaleAnim }] }}>
-          <CustomButton 
-            title={addedToCart ? "✓ Added to Cart!" : "Add to Cart"}
+          <CustomButton
+            title={addedToCart ? '✓ Added to Cart!' : 'Add to Cart'}
             onPress={handleAddToCart}
-            containerStyles={addedToCart ? "bg-green-500" : ""}
+            containerStyles={addedToCart ? 'bg-green-500' : ''}
             disabled={addedToCart}
           />
         </Animated.View>
         {addedToCart && (
-          <Animated.View 
+          <Animated.View
             style={{ opacity: checkAnim }}
-            className="absolute top-0 left-0 right-0 items-center"
-          >
-            <View className="bg-green-500 px-4 py-2 rounded-full">
-              <Text className="text-white font-bold">Item added! Redirecting...</Text>
+            className="absolute left-0 right-0 top-0 items-center">
+            <View className="rounded-full bg-green-500 px-4 py-2">
+              <Text className="font-bold text-white">Item added! Redirecting...</Text>
             </View>
           </Animated.View>
         )}

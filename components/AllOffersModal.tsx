@@ -30,16 +30,12 @@ export default function AllOffersModal({ visible, onClose }: AllOffersModalProps
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <BlurView intensity={20} tint="dark" className="flex-1">
-        <TouchableOpacity
-          className="absolute inset-0"
-          activeOpacity={1}
-          onPress={onClose}
-        />
-        
+        <TouchableOpacity className="absolute inset-0" activeOpacity={1} onPress={onClose} />
+
         <View className="flex-1 justify-end">
-          <View className="bg-white rounded-t-3xl max-h-[85%]">
+          <View className="max-h-[85%] rounded-t-3xl bg-white">
             {/* Header */}
-            <View className="flex-row items-center justify-between px-5 pt-5 pb-3 border-b border-gray-100">
+            <View className="flex-row items-center justify-between border-b border-gray-100 px-5 pb-3 pt-5">
               <Text className="h3-bold text-dark-100">All Offers & Promo Codes</Text>
               <TouchableOpacity onPress={onClose} className="p-2">
                 <Text className="paragraph-bold text-gray-100">✕</Text>
@@ -47,34 +43,39 @@ export default function AllOffersModal({ visible, onClose }: AllOffersModalProps
             </View>
 
             {/* Promo List */}
-            <ScrollView 
+            <ScrollView
               className="px-5 py-4"
               showsVerticalScrollIndicator={false}
-              contentContainerStyle={{ paddingBottom: 40 }}
-            >
+              contentContainerStyle={{ paddingBottom: 40 }}>
               {promoList.map((promo, index) => {
-                const isAllCategories = !promo.applicableCategories || promo.applicableCategories.length === 0;
-                const categoryText = isAllCategories 
-                  ? 'All items' 
+                const isAllCategories =
+                  !promo.applicableCategories || promo.applicableCategories.length === 0;
+                const categoryText = isAllCategories
+                  ? 'All items'
                   : promo.applicableCategories!.join(', ');
-                
+
                 return (
-                  <View 
+                  <View
                     key={promo.code}
-                    className="mb-4 rounded-2xl bg-white border border-gray-100 overflow-hidden shadow-sm shadow-black/5"
-                  >
+                    className="mb-4 overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm shadow-black/5">
                     {/* Discount Header */}
-                    <View 
-                      className="px-4 py-3 flex-row items-center justify-between"
-                      style={{ 
-                        backgroundColor: index % 4 === 0 ? '#FFF3E5' : 
-                                        index % 4 === 1 ? '#E5F3FF' : 
-                                        index % 4 === 2 ? '#F3E5FF' : '#FFE5E5' 
-                      }}
-                    >
+                    <View
+                      className="flex-row items-center justify-between px-4 py-3"
+                      style={{
+                        backgroundColor:
+                          index % 4 === 0
+                            ? '#FFF3E5'
+                            : index % 4 === 1
+                              ? '#E5F3FF'
+                              : index % 4 === 2
+                                ? '#F3E5FF'
+                                : '#FFE5E5',
+                      }}>
                       <View>
                         <Text className="base-bold text-dark-100">{promo.title}</Text>
-                        <Text className="small-regular text-gray-100">Min. order ₹{promo.minOrder || 0}</Text>
+                        <Text className="small-regular text-gray-100">
+                          Min. order ₹{promo.minOrder || 0}
+                        </Text>
                       </View>
                       <View className="bg-primary rounded-full px-3 py-1">
                         <Text className="paragraph-bold text-white">{promo.discount}% OFF</Text>
@@ -83,27 +84,32 @@ export default function AllOffersModal({ visible, onClose }: AllOffersModalProps
 
                     {/* Details */}
                     <View className="px-4 py-3">
-                      <View className="flex-row items-center mb-2">
-                        <View className="rounded-lg border-2 border-dashed border-primary/30 bg-primary/5 px-3 py-1.5">
-                          <Text className="paragraph-bold text-primary tracking-wider">{promo.code}</Text>
+                      <View className="mb-2 flex-row items-center">
+                        <View className="border-primary/30 bg-primary/5 rounded-lg border-2 border-dashed px-3 py-1.5">
+                          <Text className="paragraph-bold text-primary tracking-wider">
+                            {promo.code}
+                          </Text>
                         </View>
                         {promo.maxDiscount && (
-                          <Text className="small-regular text-gray-100 ml-2">Max ₹{promo.maxDiscount}</Text>
+                          <Text className="small-regular ml-2 text-gray-100">
+                            Max ₹{promo.maxDiscount}
+                          </Text>
                         )}
                       </View>
-                      
-                      <Text className="small-regular text-gray-100 mb-3">
+
+                      <Text className="small-regular mb-3 text-gray-100">
                         Applies to: <Text className="small-bold text-dark-100">{categoryText}</Text>
                       </Text>
 
                       <TouchableOpacity
-                        onPress={() => handleApplyPromo(
-                          promo.code, 
-                          isAllCategories ? undefined : promo.applicableCategories![0]
-                        )}
-                        className="bg-primary/10 rounded-full py-2.5 items-center"
-                        activeOpacity={0.7}
-                      >
+                        onPress={() =>
+                          handleApplyPromo(
+                            promo.code,
+                            isAllCategories ? undefined : promo.applicableCategories![0]
+                          )
+                        }
+                        className="bg-primary/10 items-center rounded-full py-2.5"
+                        activeOpacity={0.7}>
                         <Text className="paragraph-semibold text-primary">Apply & Shop Now</Text>
                       </TouchableOpacity>
                     </View>

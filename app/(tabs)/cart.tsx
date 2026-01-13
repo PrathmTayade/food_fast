@@ -10,20 +10,31 @@ import { useCartStore, PROMO_CODES } from '@/store/cart.store';
 import { images, icons } from '@/constants';
 
 export default function Cart() {
-  const { items, getTotalPrice, clearCart, appliedPromo, applyPromo, removePromo, getDiscount, getFinalPrice, getEligibleItems, getEligibleTotal } = useCartStore();
+  const {
+    items,
+    getTotalPrice,
+    clearCart,
+    appliedPromo,
+    applyPromo,
+    removePromo,
+    getDiscount,
+    getFinalPrice,
+    getEligibleItems,
+    getEligibleTotal,
+  } = useCartStore();
   const [promoInput, setPromoInput] = useState('');
   const [promoError, setPromoError] = useState('');
   const [showChangePromo, setShowChangePromo] = useState(false);
-  
+
   const totalPrice = getTotalPrice();
   const discount = getDiscount();
   const finalPrice = getFinalPrice();
   const deliveryFee = finalPrice > 200 ? 0 : 40;
   const grandTotal = finalPrice + deliveryFee;
-  
+
   const eligibleItems = getEligibleItems();
   const eligibleTotal = getEligibleTotal();
-  const eligibleItemIds = new Set(eligibleItems.map(item => item.id));
+  const eligibleItemIds = new Set(eligibleItems.map((item) => item.id));
 
   const handleCheckout = () => {
     if (items.length === 0) {
@@ -77,39 +88,46 @@ export default function Cart() {
                 `${item.id}-${item.customizations?.map((c) => c.id).join('-') || index}`
               }
               renderItem={({ item }) => (
-                <CartItem 
-                  item={item} 
-                  isEligibleForDiscount={eligibleItemIds.has(item.id)}
-                />
+                <CartItem item={item} isEligibleForDiscount={eligibleItemIds.has(item.id)} />
               )}
               showsVerticalScrollIndicator={false}
               contentContainerStyle={{ paddingBottom: 280 }}
               ListFooterComponent={() => (
                 <>
                   {/* Eligible Items Info */}
-                  {appliedPromo && appliedPromo.applicableCategories && appliedPromo.applicableCategories.length > 0 && (
-                    <View className="mt-4 rounded-2xl bg-green-50 border border-green-200 p-4">
-                      <View className="flex-row items-center mb-2">
-                        <Image source={icons.check} className="size-5 mr-2" tintColor="#16A34A" resizeMode="contain" />
-                        <Text className="paragraph-bold text-green-700">
-                          {eligibleItems.length} item{eligibleItems.length !== 1 ? 's' : ''} eligible for {appliedPromo.discount}% OFF
+                  {appliedPromo &&
+                    appliedPromo.applicableCategories &&
+                    appliedPromo.applicableCategories.length > 0 && (
+                      <View className="mt-4 rounded-2xl border border-green-200 bg-green-50 p-4">
+                        <View className="mb-2 flex-row items-center">
+                          <Image
+                            source={icons.check}
+                            className="mr-2 size-5"
+                            tintColor="#16A34A"
+                            resizeMode="contain"
+                          />
+                          <Text className="paragraph-bold text-green-700">
+                            {eligibleItems.length} item{eligibleItems.length !== 1 ? 's' : ''}{' '}
+                            eligible for {appliedPromo.discount}% OFF
+                          </Text>
+                        </View>
+                        <Text className="small-regular text-green-600">
+                          Applies to: {appliedPromo.applicableCategories.join(', ')}
                         </Text>
+                        {eligibleTotal > 0 && (
+                          <Text className="small-bold mt-1 text-green-700">
+                            Discount on ₹{eligibleTotal} = -₹{discount}
+                            {appliedPromo.maxDiscount &&
+                              discount >= appliedPromo.maxDiscount &&
+                              ' (max cap applied)'}
+                          </Text>
+                        )}
                       </View>
-                      <Text className="small-regular text-green-600">
-                        Applies to: {appliedPromo.applicableCategories.join(', ')}
-                      </Text>
-                      {eligibleTotal > 0 && (
-                        <Text className="small-bold text-green-700 mt-1">
-                          Discount on ₹{eligibleTotal} = -₹{discount}
-                          {appliedPromo.maxDiscount && discount >= appliedPromo.maxDiscount && ' (max cap applied)'}
-                        </Text>
-                      )}
-                    </View>
-                  )}
-                
+                    )}
+
                   {/* Promo Code Section */}
                   <View className="mt-4 rounded-2xl bg-white p-5 shadow-sm shadow-black/5">
-                    <View className="flex-row items-center justify-between mb-3">
+                    <View className="mb-3 flex-row items-center justify-between">
                       <Text className="base-bold text-dark-100">Promo Code</Text>
                       {appliedPromo && !showChangePromo && (
                         <TouchableOpacity onPress={() => setShowChangePromo(true)}>
@@ -117,16 +135,30 @@ export default function Cart() {
                         </TouchableOpacity>
                       )}
                     </View>
-                    
+
                     {appliedPromo && !showChangePromo ? (
                       <View>
                         <View className="flex-row items-center justify-between rounded-xl border border-green-500 bg-green-50 px-4 py-3">
                           <View className="flex-1">
-                            <Text className="paragraph-bold text-green-700">{appliedPromo.code}</Text>
-                            <Text className="small-regular text-green-600">{appliedPromo.description}</Text>
+                            <Text className="paragraph-bold text-green-700">
+                              {appliedPromo.code}
+                            </Text>
+                            <Text className="small-regular text-green-600">
+                              {appliedPromo.description}
+                            </Text>
                           </View>
-                          <TouchableOpacity onPress={() => { removePromo(); setShowChangePromo(false); }} className="p-2">
-                            <Image source={icons.trash} className="size-5" tintColor="#EF4444" resizeMode="contain" />
+                          <TouchableOpacity
+                            onPress={() => {
+                              removePromo();
+                              setShowChangePromo(false);
+                            }}
+                            className="p-2">
+                            <Image
+                              source={icons.trash}
+                              className="size-5"
+                              tintColor="#EF4444"
+                              resizeMode="contain"
+                            />
                           </TouchableOpacity>
                         </View>
                       </View>
@@ -141,10 +173,10 @@ export default function Cart() {
                             }}
                             placeholder="Enter promo code"
                             placeholderTextColor="#9CA3AF"
-                            className="flex-1 rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-dark-100"
+                            className="text-dark-100 flex-1 rounded-xl border border-gray-200 bg-gray-50 px-4 py-3"
                             autoCapitalize="characters"
                           />
-                          <TouchableOpacity 
+                          <TouchableOpacity
                             onPress={() => {
                               const result = applyPromo(promoInput.trim());
                               if (result.success) {
@@ -155,17 +187,16 @@ export default function Cart() {
                                 setPromoError(result.message);
                               }
                             }}
-                            className="bg-primary items-center justify-center rounded-xl px-5"
-                          >
+                            className="bg-primary items-center justify-center rounded-xl px-5">
                             <Text className="paragraph-bold text-white">Apply</Text>
                           </TouchableOpacity>
                         </View>
                         {promoError ? (
-                          <Text className="small-regular text-red-500 mt-2">{promoError}</Text>
+                          <Text className="small-regular mt-2 text-red-500">{promoError}</Text>
                         ) : null}
-                        
+
                         {/* Available Promo Codes */}
-                        <Text className="small-bold text-dark-100 mt-4 mb-2">Available Codes:</Text>
+                        <Text className="small-bold text-dark-100 mb-2 mt-4">Available Codes:</Text>
                         <View className="flex-row flex-wrap gap-2">
                           {Object.values(PROMO_CODES).map((promo) => (
                             <TouchableOpacity
@@ -180,19 +211,19 @@ export default function Cart() {
                                   setPromoError(result.message);
                                 }
                               }}
-                              className="rounded-lg border border-primary/20 bg-primary/5 px-3 py-2"
-                            >
+                              className="border-primary/20 bg-primary/5 rounded-lg border px-3 py-2">
                               <Text className="small-bold text-primary">{promo.code}</Text>
-                              <Text className="small-regular text-gray-100">{promo.discount}% OFF</Text>
+                              <Text className="small-regular text-gray-100">
+                                {promo.discount}% OFF
+                              </Text>
                             </TouchableOpacity>
                           ))}
                         </View>
-                        
+
                         {showChangePromo && appliedPromo && (
-                          <TouchableOpacity 
+                          <TouchableOpacity
                             onPress={() => setShowChangePromo(false)}
-                            className="mt-3 items-center"
-                          >
+                            className="mt-3 items-center">
                             <Text className="paragraph-medium text-gray-100">Cancel</Text>
                           </TouchableOpacity>
                         )}
@@ -216,7 +247,9 @@ export default function Cart() {
                         <View className="flex-row items-center">
                           <Text className="paragraph-medium text-green-600">Discount</Text>
                           <View className="ml-2 rounded bg-green-100 px-2 py-0.5">
-                            <Text className="small-bold text-green-700">{appliedPromo.discount}% OFF</Text>
+                            <Text className="small-bold text-green-700">
+                              {appliedPromo.discount}% OFF
+                            </Text>
                           </View>
                         </View>
                         <Text className="paragraph-semibold text-green-600">
@@ -256,7 +289,7 @@ export default function Cart() {
 
                     {discount > 0 && (
                       <View className="mt-3 rounded-lg bg-green-50 p-2">
-                        <Text className="body-medium text-green-700 text-center">
+                        <Text className="body-medium text-center text-green-700">
                           🎉 You're saving ₹{discount} on this order!
                         </Text>
                       </View>

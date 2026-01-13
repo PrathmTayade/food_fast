@@ -84,11 +84,8 @@ export default function Home() {
           </View>
         )}
       />
-      
-      <AllOffersModal 
-        visible={showAllOffers} 
-        onClose={() => setShowAllOffers(false)} 
-      />
+
+      <AllOffersModal visible={showAllOffers} onClose={() => setShowAllOffers(false)} />
     </SafeAreaView>
   );
 }
