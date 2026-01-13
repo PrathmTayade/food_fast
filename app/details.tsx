@@ -125,7 +125,7 @@ export default function Details() {
         </View>
 
         {/* Food Image - Full Width Hero */}
-        <View 
+        <View
           className="mx-4 overflow-hidden rounded-2xl bg-white"
           style={{
             shadowColor: '#000',
@@ -135,17 +135,17 @@ export default function Details() {
             elevation: 4,
             borderWidth: 1,
             borderColor: '#f3f4f6',
-          }}
-        >
-          <Image 
-            source={{ uri: item.image_url }} 
-            className="w-full h-64" 
-            resizeMode="cover" 
-          />
-          
+          }}>
+          <Image source={{ uri: item.image_url }} className="h-64 w-full" resizeMode="cover" />
+
           {/* Floating badge */}
-          <View className="absolute top-3 right-3 bg-white/90 px-2.5 py-1 rounded-full flex-row items-center gap-1 border border-gray-100">
-            <Image source={icons.star} className="size-3.5" resizeMode="contain" tintColor="#FE8C00" />
+          <View className="absolute right-3 top-3 flex-row items-center gap-1 rounded-full border border-gray-100 bg-white/90 px-2.5 py-1">
+            <Image
+              source={icons.star}
+              className="size-3.5"
+              resizeMode="contain"
+              tintColor="#FE8C00"
+            />
             <Text className="text-dark-100 text-xs font-bold">{item.rating}</Text>
           </View>
         </View>
@@ -153,14 +153,14 @@ export default function Details() {
         {/* Food Info */}
         <View className="mt-6 px-5">
           <View className="flex-row items-start justify-between">
-            <View className="flex-1 mr-4">
+            <View className="mr-4 flex-1">
               <Text className="h1-bold text-dark-100" numberOfLines={2}>
                 {item.name}
               </Text>
               {/* Category tag */}
               {item.category && (
-                <View className="mt-2 self-start bg-primary/10 px-3 py-1 rounded-full">
-                  <Text className="text-xs font-semibold text-primary">
+                <View className="bg-primary/10 mt-2 self-start rounded-full px-3 py-1">
+                  <Text className="text-primary text-xs font-semibold">
                     {typeof item.category === 'string' ? item.category : item.category?.name}
                   </Text>
                 </View>
@@ -174,7 +174,7 @@ export default function Details() {
 
           {/* Rating - Enhanced */}
           <View className="mt-4 flex-row items-center gap-3">
-            <View className="flex-row items-center gap-1.5 bg-amber-50 px-3 py-1.5 rounded-full">
+            <View className="flex-row items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1.5">
               <Image
                 source={icons.star}
                 className="size-4"
@@ -189,7 +189,7 @@ export default function Details() {
           </View>
 
           {/* Description - Enhanced */}
-          <View className="mt-5 bg-gray-50 rounded-2xl p-4">
+          <View className="mt-5 rounded-2xl bg-gray-50 p-4">
             <Text className="paragraph-bold text-dark-100 mb-2">About this dish</Text>
             <Text className="paragraph-medium leading-6 text-gray-100">
               {item.description ||
@@ -201,45 +201,45 @@ export default function Details() {
           <View className="mt-5">
             <Text className="paragraph-bold text-dark-100 mb-3">Nutrition Info</Text>
             <View className="flex-row gap-3">
-            <View className="flex-1 items-center rounded-2xl bg-orange-50 border border-orange-100 p-4">
-              <View className="bg-orange-100 rounded-full p-2 mb-2">
-                <Image
-                  source={icons.clock}
-                  className="size-5"
-                  resizeMode="contain"
-                  tintColor="#F97316"
-                />
+              <View className="flex-1 items-center rounded-2xl border border-orange-100 bg-orange-50 p-4">
+                <View className="mb-2 rounded-full bg-orange-100 p-2">
+                  <Image
+                    source={icons.clock}
+                    className="size-5"
+                    resizeMode="contain"
+                    tintColor="#F97316"
+                  />
+                </View>
+                <Text className="paragraph-bold text-dark-100">{item.calories || 350}</Text>
+                <Text className="text-xs text-gray-400">Calories</Text>
               </View>
-              <Text className="paragraph-bold text-dark-100">{item.calories || 350}</Text>
-              <Text className="text-xs text-gray-400">Calories</Text>
-            </View>
 
-            <View className="flex-1 items-center rounded-2xl bg-green-50 border border-green-100 p-4">
-              <View className="bg-green-100 rounded-full p-2 mb-2">
-                <Image
-                  source={icons.star}
-                  className="size-5"
-                  resizeMode="contain"
-                  tintColor="#22C55E"
-                />
+              <View className="flex-1 items-center rounded-2xl border border-green-100 bg-green-50 p-4">
+                <View className="mb-2 rounded-full bg-green-100 p-2">
+                  <Image
+                    source={icons.star}
+                    className="size-5"
+                    resizeMode="contain"
+                    tintColor="#22C55E"
+                  />
+                </View>
+                <Text className="paragraph-bold text-dark-100">{item.protein || 25}g</Text>
+                <Text className="text-xs text-gray-400">Protein</Text>
               </View>
-              <Text className="paragraph-bold text-dark-100">{item.protein || 25}g</Text>
-              <Text className="text-xs text-gray-400">Protein</Text>
-            </View>
 
-            <View className="flex-1 items-center rounded-2xl bg-blue-50 border border-blue-100 p-4">
-              <View className="bg-blue-100 rounded-full p-2 mb-2">
-                <Image
-                  source={icons.clock}
-                  className="size-5"
-                  resizeMode="contain"
-                  tintColor="#3B82F6"
-                />
+              <View className="flex-1 items-center rounded-2xl border border-blue-100 bg-blue-50 p-4">
+                <View className="mb-2 rounded-full bg-blue-100 p-2">
+                  <Image
+                    source={icons.clock}
+                    className="size-5"
+                    resizeMode="contain"
+                    tintColor="#3B82F6"
+                  />
+                </View>
+                <Text className="paragraph-bold text-dark-100">15-20</Text>
+                <Text className="text-xs text-gray-400">Minutes</Text>
               </View>
-              <Text className="paragraph-bold text-dark-100">15-20</Text>
-              <Text className="text-xs text-gray-400">Minutes</Text>
             </View>
-          </View>
           </View>
 
           {/* Quantity Selector */}

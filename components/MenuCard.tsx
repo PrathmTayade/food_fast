@@ -72,8 +72,8 @@ export default function MenuCard({ item }: MenuCardProps) {
       className="mb-4 w-[48%]"
       accessibilityLabel={`View ${item.name} details`}>
       {/* Card Container */}
-      <View 
-        className="rounded-2xl bg-white overflow-hidden"
+      <View
+        className="overflow-hidden rounded-2xl bg-white"
         style={{
           shadowColor: '#000',
           shadowOffset: { width: 0, height: 2 },
@@ -82,35 +82,35 @@ export default function MenuCard({ item }: MenuCardProps) {
           elevation: 3,
           borderWidth: 1,
           borderColor: '#f3f4f6',
-        }}
-      >
+        }}>
         {/* Image Section */}
         <View className="relative">
-          <Image 
-            source={{ uri: item.image_url }} 
-            className="w-full h-32" 
-            resizeMode="cover" 
-          />
+          <Image source={{ uri: item.image_url }} className="h-32 w-full" resizeMode="cover" />
           {/* Rating Badge */}
-          <View className="absolute top-2 left-2 bg-white/90 px-2 py-0.5 rounded-full flex-row items-center gap-1">
-            <Image source={icons.star} className="size-3" resizeMode="contain" tintColor="#FE8C00" />
-            <Text className="text-[10px] font-semibold text-dark-100">{item.rating}</Text>
+          <View className="absolute left-2 top-2 flex-row items-center gap-1 rounded-full bg-white/90 px-2 py-0.5">
+            <Image
+              source={icons.star}
+              className="size-3"
+              resizeMode="contain"
+              tintColor="#FE8C00"
+            />
+            <Text className="text-dark-100 text-[10px] font-semibold">{item.rating}</Text>
           </View>
         </View>
 
         {/* Content */}
         <View className="p-3">
-          <Text className="font-semibold text-dark-100 text-sm" numberOfLines={1}>
+          <Text className="text-dark-100 text-sm font-semibold" numberOfLines={1}>
             {item.name}
           </Text>
 
           {/* Price and Add Button */}
           <View className="mt-2 flex-row items-center justify-between">
-            <Text className="text-lg font-bold text-primary">₹{item.price.toFixed(0)}</Text>
+            <Text className="text-primary text-lg font-bold">₹{item.price.toFixed(0)}</Text>
 
             {quantity > 0 ? (
               /* Quantity Controls */
-              <View className="flex-row items-center gap-2 bg-primary/10 rounded-full px-1 py-0.5">
+              <View className="bg-primary/10 flex-row items-center gap-2 rounded-full px-1 py-0.5">
                 <TouchableOpacity
                   onPress={(e) => {
                     e.stopPropagation();
@@ -125,17 +125,17 @@ export default function MenuCard({ item }: MenuCardProps) {
                     tintColor="#FE8C00"
                   />
                 </TouchableOpacity>
-                
-                <Text className="text-sm font-bold text-primary min-w-[20px] text-center">
+
+                <Text className="text-primary min-w-[20px] text-center text-sm font-bold">
                   {quantity}
                 </Text>
-                
+
                 <TouchableOpacity
                   onPress={(e) => {
                     e.stopPropagation();
                     handleIncrease();
                   }}
-                  className="flex-center size-7 rounded-full bg-primary"
+                  className="flex-center bg-primary size-7 rounded-full"
                   accessibilityLabel="Increase quantity">
                   <Image
                     source={icons.plus}
@@ -153,7 +153,7 @@ export default function MenuCard({ item }: MenuCardProps) {
                     e.stopPropagation();
                     handleAddToCart();
                   }}
-                  className="flex-center size-8 rounded-full bg-primary"
+                  className="flex-center bg-primary size-8 rounded-full"
                   accessibilityLabel={`Add ${item.name} to cart`}>
                   <Image
                     source={icons.plus}
