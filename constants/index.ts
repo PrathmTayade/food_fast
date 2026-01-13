@@ -1,4 +1,4 @@
-import { Offer } from '@/type';
+import { Offer } from '@/types';
 
 export const icons = {
   arrowBack: require('@/assets/icons/arrow-back.png'),
@@ -50,26 +50,52 @@ export const images = {
 export const offers: Offer[] = [
   {
     id: 1,
-    title: 'Free Delivery',
-    subtitle: 'On orders above $20',
+    title: 'Burger Bonanza',
+    subtitle: '15% OFF on all Burgers',
     discount: '15% OFF',
     bgColor: '#FFF3E5',
     image: images.burgerOne,
+    filterCategory: 'Burgers',
+    promoCode: 'BURGER15',
   },
   {
     id: 2,
-    title: 'Special Combo',
-    subtitle: 'Burger + Fries + Drink',
+    title: 'Pizza Party',
+    subtitle: '20% OFF on all Pizzas',
     discount: '20% OFF',
     bgColor: '#E5F3FF',
     image: images.pizzaOne,
+    filterCategory: 'Pizzas',
+    promoCode: 'PIZZA20',
   },
   {
     id: 3,
-    title: 'Weekend Treat',
-    subtitle: 'Family meals available',
+    title: 'Indian Feast',
+    subtitle: '25% OFF on Indian cuisine',
     discount: '25% OFF',
     bgColor: '#F3E5FF',
     image: images.buritto,
+    filterCategory: 'North Indian',
+    promoCode: 'INDIAN25',
+  },
+  {
+    id: 4,
+    title: 'Chinese Special',
+    subtitle: '30% OFF on Chinese & Momos',
+    discount: '30% OFF',
+    bgColor: '#FFE5E5',
+    image: images.burgerOne,
+    filterCategory: 'Chinese',
+    promoCode: 'CHINESE30',
+  },
+  {
+    id: 5,
+    title: 'Street Food Fiesta',
+    subtitle: '15% OFF on Street Food & Chaat',
+    discount: '15% OFF',
+    bgColor: '#E5FFE5',
+    image: images.pizzaOne,
+    filterCategory: 'Street Food',
+    promoCode: 'STREET15',
   },
 ];

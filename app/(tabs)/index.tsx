@@ -1,14 +1,17 @@
 import { View, Text, Image, FlatList, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
+import { useState } from 'react';
 
 import { icons, images, offers } from '@/constants';
 import CartButton from '@/components/CartButton';
 import OfferCard from '@/components/OfferCard';
+import AllOffersModal from '@/components/AllOffersModal';
 import { useAuthStore } from '@/store/auth.store';
 
 export default function Home() {
   const { user } = useAuthStore();
+  const [showAllOffers, setShowAllOffers] = useState(false);
 
   return (
     <SafeAreaView className="bg-white-100 flex-1">
@@ -74,12 +77,17 @@ export default function Home() {
             {/* Offers Section Title */}
             <View className="flex-between mb-2 flex-row">
               <Text className="h3-bold text-dark-100">Special Offers</Text>
-              <TouchableOpacity>
+              <TouchableOpacity onPress={() => setShowAllOffers(true)}>
                 <Text className="paragraph-semibold text-primary">See All</Text>
               </TouchableOpacity>
             </View>
           </View>
         )}
+      />
+      
+      <AllOffersModal 
+        visible={showAllOffers} 
+        onClose={() => setShowAllOffers(false)} 
       />
     </SafeAreaView>
   );

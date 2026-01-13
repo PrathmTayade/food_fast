@@ -2,6 +2,7 @@
 export { default as CustomButton } from './CustomButton';
 export { default as CustomInput } from './CustomInput';
 export { default as CustomHeader } from './CustomHeader';
+export { default as PromoModal } from './PromoModal';
 
 // Menu Components
 export { default as MenuCard } from './MenuCard';

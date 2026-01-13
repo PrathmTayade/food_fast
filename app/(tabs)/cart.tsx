@@ -1,18 +1,29 @@
-import { View, Text, FlatList, Image, Alert } from 'react-native';
+import { View, Text, FlatList, Image, Alert, TouchableOpacity, TextInput } from 'react-native';
+import { useState } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 
 import CustomHeader from '@/components/CustomHeader';
 import CartItem from '@/components/CartItem';
 import CustomButton from '@/components/CustomButton';
-import { useCartStore } from '@/store/cart.store';
-import { images } from '@/constants';
+import { useCartStore, PROMO_CODES } from '@/store/cart.store';
+import { images, icons } from '@/constants';
 
 export default function Cart() {
-  const { items, getTotalPrice, clearCart } = useCartStore();
+  const { items, getTotalPrice, clearCart, appliedPromo, applyPromo, removePromo, getDiscount, getFinalPrice, getEligibleItems, getEligibleTotal } = useCartStore();
+  const [promoInput, setPromoInput] = useState('');
+  const [promoError, setPromoError] = useState('');
+  const [showChangePromo, setShowChangePromo] = useState(false);
+  
   const totalPrice = getTotalPrice();
-  const deliveryFee = totalPrice > 200 ? 0 : 40;
-  const grandTotal = totalPrice + deliveryFee;
+  const discount = getDiscount();
+  const finalPrice = getFinalPrice();
+  const deliveryFee = finalPrice > 200 ? 0 : 40;
+  const grandTotal = finalPrice + deliveryFee;
+  
+  const eligibleItems = getEligibleItems();
+  const eligibleTotal = getEligibleTotal();
+  const eligibleItemIds = new Set(eligibleItems.map(item => item.id));
 
   const handleCheckout = () => {
     if (items.length === 0) {
@@ -23,7 +34,7 @@ export default function Cart() {
     // Here you would integrate with payment gateway
     Alert.alert(
       'Order Placed!',
-      `Your order of ₹${grandTotal.toFixed(0)} has been placed successfully!`,
+      `Your order of ₹${grandTotal.toFixed(0)} has been placed successfully!${appliedPromo ? `\n\nYou saved ₹${discount} with ${appliedPromo.code}!` : ''}`,
       [
         {
           text: 'OK',
@@ -65,43 +76,193 @@ export default function Cart() {
               keyExtractor={(item, index) =>
                 `${item.id}-${item.customizations?.map((c) => c.id).join('-') || index}`
               }
-              renderItem={({ item }) => <CartItem item={item} />}
+              renderItem={({ item }) => (
+                <CartItem 
+                  item={item} 
+                  isEligibleForDiscount={eligibleItemIds.has(item.id)}
+                />
+              )}
               showsVerticalScrollIndicator={false}
               contentContainerStyle={{ paddingBottom: 280 }}
               ListFooterComponent={() => (
-                /* Order Summary */
-                <View className="mt-4 rounded-2xl bg-white p-5 shadow-sm shadow-black/5">
-                  <Text className="h3-bold text-dark-100 mb-4">Order Summary</Text>
-
-                  <View className="flex-between mb-3 flex-row">
-                    <Text className="paragraph-medium text-gray-100">Subtotal</Text>
-                    <Text className="paragraph-semibold text-dark-100">
-                      ₹{totalPrice.toFixed(0)}
-                    </Text>
-                  </View>
-
-                  <View className="flex-between mb-3 flex-row">
-                    <Text className="paragraph-medium text-gray-100">Delivery Fee</Text>
-                    <Text className="paragraph-semibold text-dark-100">
-                      {deliveryFee === 0 ? 'Free' : `₹${deliveryFee.toFixed(0)}`}
-                    </Text>
-                  </View>
-
-                  {deliveryFee > 0 && (
-                    <View className="bg-primary/10 mb-3 rounded-lg p-2">
-                      <Text className="body-medium text-primary text-center">
-                        Add ₹{(200 - totalPrice).toFixed(0)} more for free delivery!
+                <>
+                  {/* Eligible Items Info */}
+                  {appliedPromo && appliedPromo.applicableCategories && appliedPromo.applicableCategories.length > 0 && (
+                    <View className="mt-4 rounded-2xl bg-green-50 border border-green-200 p-4">
+                      <View className="flex-row items-center mb-2">
+                        <Image source={icons.check} className="size-5 mr-2" tintColor="#16A34A" resizeMode="contain" />
+                        <Text className="paragraph-bold text-green-700">
+                          {eligibleItems.length} item{eligibleItems.length !== 1 ? 's' : ''} eligible for {appliedPromo.discount}% OFF
+                        </Text>
+                      </View>
+                      <Text className="small-regular text-green-600">
+                        Applies to: {appliedPromo.applicableCategories.join(', ')}
                       </Text>
+                      {eligibleTotal > 0 && (
+                        <Text className="small-bold text-green-700 mt-1">
+                          Discount on ₹{eligibleTotal} = -₹{discount}
+                          {appliedPromo.maxDiscount && discount >= appliedPromo.maxDiscount && ' (max cap applied)'}
+                        </Text>
+                      )}
                     </View>
                   )}
-
-                  <View className="my-3 h-px bg-gray-200" />
-
-                  <View className="flex-between flex-row">
-                    <Text className="base-bold text-dark-100">Total</Text>
-                    <Text className="h3-bold text-primary">₹{grandTotal.toFixed(0)}</Text>
+                
+                  {/* Promo Code Section */}
+                  <View className="mt-4 rounded-2xl bg-white p-5 shadow-sm shadow-black/5">
+                    <View className="flex-row items-center justify-between mb-3">
+                      <Text className="base-bold text-dark-100">Promo Code</Text>
+                      {appliedPromo && !showChangePromo && (
+                        <TouchableOpacity onPress={() => setShowChangePromo(true)}>
+                          <Text className="paragraph-medium text-primary">Change</Text>
+                        </TouchableOpacity>
+                      )}
+                    </View>
+                    
+                    {appliedPromo && !showChangePromo ? (
+                      <View>
+                        <View className="flex-row items-center justify-between rounded-xl border border-green-500 bg-green-50 px-4 py-3">
+                          <View className="flex-1">
+                            <Text className="paragraph-bold text-green-700">{appliedPromo.code}</Text>
+                            <Text className="small-regular text-green-600">{appliedPromo.description}</Text>
+                          </View>
+                          <TouchableOpacity onPress={() => { removePromo(); setShowChangePromo(false); }} className="p-2">
+                            <Image source={icons.trash} className="size-5" tintColor="#EF4444" resizeMode="contain" />
+                          </TouchableOpacity>
+                        </View>
+                      </View>
+                    ) : (
+                      <View>
+                        <View className="flex-row gap-2">
+                          <TextInput
+                            value={promoInput}
+                            onChangeText={(text) => {
+                              setPromoInput(text.toUpperCase());
+                              setPromoError('');
+                            }}
+                            placeholder="Enter promo code"
+                            placeholderTextColor="#9CA3AF"
+                            className="flex-1 rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-dark-100"
+                            autoCapitalize="characters"
+                          />
+                          <TouchableOpacity 
+                            onPress={() => {
+                              const result = applyPromo(promoInput.trim());
+                              if (result.success) {
+                                setPromoInput('');
+                                setPromoError('');
+                                setShowChangePromo(false);
+                              } else {
+                                setPromoError(result.message);
+                              }
+                            }}
+                            className="bg-primary items-center justify-center rounded-xl px-5"
+                          >
+                            <Text className="paragraph-bold text-white">Apply</Text>
+                          </TouchableOpacity>
+                        </View>
+                        {promoError ? (
+                          <Text className="small-regular text-red-500 mt-2">{promoError}</Text>
+                        ) : null}
+                        
+                        {/* Available Promo Codes */}
+                        <Text className="small-bold text-dark-100 mt-4 mb-2">Available Codes:</Text>
+                        <View className="flex-row flex-wrap gap-2">
+                          {Object.values(PROMO_CODES).map((promo) => (
+                            <TouchableOpacity
+                              key={promo.code}
+                              onPress={() => {
+                                const result = applyPromo(promo.code);
+                                if (result.success) {
+                                  setPromoInput('');
+                                  setPromoError('');
+                                  setShowChangePromo(false);
+                                } else {
+                                  setPromoError(result.message);
+                                }
+                              }}
+                              className="rounded-lg border border-primary/20 bg-primary/5 px-3 py-2"
+                            >
+                              <Text className="small-bold text-primary">{promo.code}</Text>
+                              <Text className="small-regular text-gray-100">{promo.discount}% OFF</Text>
+                            </TouchableOpacity>
+                          ))}
+                        </View>
+                        
+                        {showChangePromo && appliedPromo && (
+                          <TouchableOpacity 
+                            onPress={() => setShowChangePromo(false)}
+                            className="mt-3 items-center"
+                          >
+                            <Text className="paragraph-medium text-gray-100">Cancel</Text>
+                          </TouchableOpacity>
+                        )}
+                      </View>
+                    )}
                   </View>
-                </View>
+
+                  {/* Order Summary */}
+                  <View className="mt-4 rounded-2xl bg-white p-5 shadow-sm shadow-black/5">
+                    <Text className="h3-bold text-dark-100 mb-4">Order Summary</Text>
+
+                    <View className="flex-between mb-3 flex-row">
+                      <Text className="paragraph-medium text-gray-100">Subtotal</Text>
+                      <Text className="paragraph-semibold text-dark-100">
+                        ₹{totalPrice.toFixed(0)}
+                      </Text>
+                    </View>
+
+                    {appliedPromo && discount > 0 && (
+                      <View className="flex-between mb-3 flex-row">
+                        <View className="flex-row items-center">
+                          <Text className="paragraph-medium text-green-600">Discount</Text>
+                          <View className="ml-2 rounded bg-green-100 px-2 py-0.5">
+                            <Text className="small-bold text-green-700">{appliedPromo.discount}% OFF</Text>
+                          </View>
+                        </View>
+                        <Text className="paragraph-semibold text-green-600">
+                          -₹{discount.toFixed(0)}
+                        </Text>
+                      </View>
+                    )}
+
+                    <View className="flex-between mb-3 flex-row">
+                      <Text className="paragraph-medium text-gray-100">Delivery Fee</Text>
+                      <Text className="paragraph-semibold text-dark-100">
+                        {deliveryFee === 0 ? 'Free' : `₹${deliveryFee.toFixed(0)}`}
+                      </Text>
+                    </View>
+
+                    {deliveryFee > 0 && (
+                      <View className="bg-primary/10 mb-3 rounded-lg p-2">
+                        <Text className="body-medium text-primary text-center">
+                          Add ₹{(200 - finalPrice).toFixed(0)} more for free delivery!
+                        </Text>
+                      </View>
+                    )}
+
+                    <View className="my-3 h-px bg-gray-200" />
+
+                    <View className="flex-between flex-row">
+                      <Text className="base-bold text-dark-100">Total</Text>
+                      <View className="items-end">
+                        {discount > 0 && (
+                          <Text className="small-regular text-gray-100 line-through">
+                            ₹{(totalPrice + deliveryFee).toFixed(0)}
+                          </Text>
+                        )}
+                        <Text className="h3-bold text-primary">₹{grandTotal.toFixed(0)}</Text>
+                      </View>
+                    </View>
+
+                    {discount > 0 && (
+                      <View className="mt-3 rounded-lg bg-green-50 p-2">
+                        <Text className="body-medium text-green-700 text-center">
+                          🎉 You're saving ₹{discount} on this order!
+                        </Text>
+                      </View>
+                    )}
+                  </View>
+                </>
               )}
             />
 

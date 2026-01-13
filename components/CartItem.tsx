@@ -1,22 +1,35 @@
 import { View, Text, Image, TouchableOpacity } from 'react-native';
 import { icons } from '@/constants';
-import { CartItemType } from '@/type';
+import { CartItemType } from '@/types';
 import { useCartStore } from '@/store/cart.store';
 
 interface CartItemProps {
   item: CartItemType;
+  isEligibleForDiscount?: boolean;
 }
 
-export default function CartItem({ item }: CartItemProps) {
-  const { increaseQty, decreaseQty, removeItem } = useCartStore();
+export default function CartItem({ item, isEligibleForDiscount }: CartItemProps) {
+  const { increaseQty, decreaseQty, removeItem, appliedPromo } = useCartStore();
 
   const customizationsPrice = item.customizations?.reduce((sum, c) => sum + c.price, 0) || 0;
   const itemTotal = (item.price + customizationsPrice) * item.quantity;
 
+  // Show eligibility badge only when a promo with category restrictions is applied
+  const showEligibilityBadge = appliedPromo && 
+    appliedPromo.applicableCategories && 
+    appliedPromo.applicableCategories.length > 0;
+
   return (
-    <View className="mb-3 flex-row items-center rounded-2xl bg-white p-3 shadow-sm shadow-black/10">
+    <View className={`mb-3 flex-row items-center rounded-2xl bg-white p-3 shadow-sm shadow-black/10 ${showEligibilityBadge && isEligibleForDiscount ? 'border border-green-400' : ''}`}>
+      {/* Discount Badge */}
+      {showEligibilityBadge && isEligibleForDiscount && (
+        <View className="absolute -top-2 -right-1 z-10 rounded-full bg-green-500 px-2 py-0.5">
+          <Text className="text-[10px] font-bold text-white">{appliedPromo.discount}% OFF</Text>
+        </View>
+      )}
+      
       {/* Image Container */}
-      <View className="bg-primary/10 mr-3 size-20 items-center justify-center rounded-xl">
+      <View className={`mr-3 size-20 items-center justify-center rounded-xl ${isEligibleForDiscount ? 'bg-green-50' : 'bg-primary/10'}`}>
         <Image source={{ uri: item.image_url }} className="size-16" resizeMode="contain" />
       </View>
 
@@ -25,6 +38,10 @@ export default function CartItem({ item }: CartItemProps) {
         <Text className="paragraph-bold text-dark-100" numberOfLines={1}>
           {item.name}
         </Text>
+
+        {item.category && (
+          <Text className="small-regular text-gray-100">{item.category}</Text>
+        )}
 
         {item.customizations && item.customizations.length > 0 && (
           <Text className="body-regular text-gray-100" numberOfLines={1}>

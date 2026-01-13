@@ -1,7 +1,8 @@
-import { View, Text, Image, TouchableOpacity } from 'react-native';
+import { View, Text, Image, TouchableOpacity, Animated } from 'react-native';
 import { router } from 'expo-router';
+import { useRef, useState } from 'react';
 import { icons } from '@/constants';
-import { MenuItem } from '@/type';
+import { MenuItem } from '@/types';
 import { useCartStore } from '@/store/cart.store';
 
 interface MenuCardProps {
@@ -10,14 +11,53 @@ interface MenuCardProps {
 
 export default function MenuCard({ item }: MenuCardProps) {
   const addItem = useCartStore((state) => state.addItem);
+  const [showAdded, setShowAdded] = useState(false);
+  const scaleAnim = useRef(new Animated.Value(1)).current;
+  const fadeAnim = useRef(new Animated.Value(0)).current;
 
   const handleAddToCart = () => {
+    // Get category name
+    const categoryName = typeof item.category === 'string' ? item.category : item.category?.name;
+    
     addItem({
       id: item.$id,
       name: item.name,
       price: item.price,
       image_url: item.image_url,
+      category: categoryName,
     });
+
+    // Trigger animations
+    setShowAdded(true);
+    
+    // Scale animation on button
+    Animated.sequence([
+      Animated.timing(scaleAnim, {
+        toValue: 1.3,
+        duration: 150,
+        useNativeDriver: true,
+      }),
+      Animated.timing(scaleAnim, {
+        toValue: 1,
+        duration: 150,
+        useNativeDriver: true,
+      }),
+    ]).start();
+
+    // Fade in/out the "Added!" text
+    Animated.sequence([
+      Animated.timing(fadeAnim, {
+        toValue: 1,
+        duration: 200,
+        useNativeDriver: true,
+      }),
+      Animated.delay(800),
+      Animated.timing(fadeAnim, {
+        toValue: 0,
+        duration: 300,
+        useNativeDriver: true,
+      }),
+    ]).start(() => setShowAdded(false));
   };
 
   const handlePress = () => {
@@ -54,15 +94,32 @@ export default function MenuCard({ item }: MenuCardProps) {
         <View className="mt-3 w-full flex-row items-center justify-between">
           <Text className="base-bold text-dark-100">₹{item.price.toFixed(0)}</Text>
 
-          <TouchableOpacity
-            onPress={(e) => {
-              e.stopPropagation();
-              handleAddToCart();
-            }}
-            className="flex-center bg-primary size-9 rounded-full"
-            accessibilityLabel={`Add ${item.name} to cart`}>
-            <Image source={icons.plus} className="size-4" resizeMode="contain" tintColor="#fff" />
-          </TouchableOpacity>
+          <View className="items-center">
+            {showAdded && (
+              <Animated.View 
+                style={{ opacity: fadeAnim }}
+                className="absolute -top-6 bg-green-500 px-2 py-1 rounded-full"
+              >
+                <Text className="text-white text-[10px] font-bold">Added!</Text>
+              </Animated.View>
+            )}
+            <Animated.View style={{ transform: [{ scale: scaleAnim }] }}>
+              <TouchableOpacity
+                onPress={(e) => {
+                  e.stopPropagation();
+                  handleAddToCart();
+                }}
+                className={`flex-center size-9 rounded-full ${showAdded ? 'bg-green-500' : 'bg-primary'}`}
+                accessibilityLabel={`Add ${item.name} to cart`}>
+                <Image 
+                  source={showAdded ? icons.check : icons.plus} 
+                  className="size-4" 
+                  resizeMode="contain" 
+                  tintColor="#fff" 
+                />
+              </TouchableOpacity>
+            </Animated.View>
+          </View>
         </View>
       </View>
     </TouchableOpacity>

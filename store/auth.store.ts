@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { getCurrentUser } from '@/lib/appwrite';
-import { User } from '@/type';
+import { User } from '@/types';
 
 // Demo mode - set to true to skip authentication
 const DEMO_MODE = !process.env.EXPO_PUBLIC_APPWRITE_PROJECT_ID;

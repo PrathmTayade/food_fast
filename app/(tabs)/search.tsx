@@ -7,16 +7,23 @@ import SearchBar from '@/components/SearchBar';
 import Filter from '@/components/Filter';
 import MenuCard from '@/components/MenuCard';
 import { getMenu, getCategories } from '@/lib/appwrite';
-import { MenuItem, Category } from '@/type';
+import { MenuItem, Category } from '@/types';
 import { images } from '@/constants';
 
 export default function Search() {
-  const params = useLocalSearchParams<{ query?: string; filter?: string }>();
+  const params = useLocalSearchParams<{ query?: string; filter?: string; category?: string }>();
 
   const [menu, setMenu] = useState<MenuItem[]>([]);
   const [categories, setCategories] = useState<string[]>(['All']);
-  const [selectedFilter, setSelectedFilter] = useState(params.filter || 'All');
+  const [selectedFilter, setSelectedFilter] = useState(params.filter || params.category || 'All');
   const [loading, setLoading] = useState(true);
+
+  // Update filter when category param changes (from offers)
+  useEffect(() => {
+    if (params.category) {
+      setSelectedFilter(params.category);
+    }
+  }, [params.category]);
 
   const fetchCategories = useCallback(async () => {
     try {

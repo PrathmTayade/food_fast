@@ -23,7 +23,7 @@ export interface MenuItem extends Models.Document {
   calories: number;
   protein: number;
   rating: number;
-  category: string;
+  category: string | Category; // Can be string (from API) or Category object (dummy data)
 }
 
 export interface Customization extends Models.Document {
@@ -46,6 +46,7 @@ export interface CartItemType {
   price: number;
   image_url: string;
   quantity: number;
+  category?: string; // Category for promo validation
   customizations?: CartCustomization[];
 }
 
@@ -57,4 +58,6 @@ export interface Offer {
   discount: string;
   bgColor: string;
   image: any;
+  filterCategory?: string; // Category to filter when clicked
+  promoCode?: string; // Promo code to apply
 }

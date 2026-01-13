@@ -1,22 +1,31 @@
 import { Redirect, Tabs } from 'expo-router';
-import { View, Image, ActivityIndicator } from 'react-native';
+import { View, Image, ActivityIndicator, Text } from 'react-native';
 import { useAuthStore } from '@/store/auth.store';
+import { useCartStore } from '@/store/cart.store';
 import { icons } from '@/constants';
 
 interface TabIconProps {
   icon: any;
   focused: boolean;
+  badge?: number;
 }
 
-function TabIcon({ icon, focused }: TabIconProps) {
+function TabIcon({ icon, focused, badge }: TabIconProps) {
   return (
     <View className="tab-icon">
-      <Image
-        source={icon}
-        className="size-6"
-        resizeMode="contain"
-        tintColor={focused ? '#FE8C00' : '#878787'}
-      />
+      <View>
+        <Image
+          source={icon}
+          className="size-6"
+          resizeMode="contain"
+          tintColor={focused ? '#FE8C00' : '#878787'}
+        />
+        {badge && badge > 0 ? (
+          <View className="absolute -top-2 -right-3 bg-primary min-w-[18px] h-[18px] rounded-full items-center justify-center px-1">
+            <Text className="text-white text-[10px] font-bold">{badge > 99 ? '99+' : badge}</Text>
+          </View>
+        ) : null}
+      </View>
       {focused && <View className="bg-primary mt-1 size-1.5 rounded-full" />}
     </View>
   );
@@ -24,6 +33,7 @@ function TabIcon({ icon, focused }: TabIconProps) {
 
 export default function TabsLayout() {
   const { isAuthenticated, isLoading } = useAuthStore();
+  const cartItemCount = useCartStore((state) => state.getTotalItems());
 
   if (isLoading) {
     return (
@@ -77,7 +87,7 @@ export default function TabsLayout() {
         name="cart"
         options={{
           title: 'Cart',
-          tabBarIcon: ({ focused }) => <TabIcon icon={icons.bag} focused={focused} />,
+          tabBarIcon: ({ focused }) => <TabIcon icon={icons.bag} focused={focused} badge={cartItemCount} />,
         }}
       />
       <Tabs.Screen

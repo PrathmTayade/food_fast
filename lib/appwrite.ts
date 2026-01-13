@@ -1,5 +1,5 @@
 import { Account, Avatars, Client, Databases, ID, Query } from 'react-native-appwrite';
-import { MenuItem, Category, User } from '@/type';
+import { MenuItem, Category, User } from '@/types';
 import { dummyCategories, dummyMenu } from './data';
 
 // Configure these with your Appwrite project credentials
@@ -134,7 +134,10 @@ export async function getMenu(filter?: string, query?: string): Promise<MenuItem
     let filteredMenu = [...dummyMenu];
 
     if (filter && filter !== 'All') {
-      filteredMenu = filteredMenu.filter((item) => item.category.name === filter);
+      filteredMenu = filteredMenu.filter((item) => {
+        const categoryName = typeof item.category === 'string' ? item.category : item.category.name;
+        return categoryName === filter;
+      });
     }
 
     if (query) {
