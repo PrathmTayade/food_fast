@@ -1,11 +1,19 @@
-import { View, Text, FlatList, Image, Alert, TouchableOpacity, TextInput } from 'react-native';
-import { useState } from 'react';
+import {
+  View,
+  Text,
+  FlatList,
+  Image,
+  TouchableOpacity,
+  TextInput,
+} from 'react-native';
+import { useState, useRef, useCallback } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
+import BottomSheet from '@gorhom/bottom-sheet';
 
-import CustomHeader from '@/components/CustomHeader';
 import CartItem from '@/components/CartItem';
 import CustomButton from '@/components/CustomButton';
+import CheckoutSheet from '@/components/CheckoutSheet';
 import { useCartStore, PROMO_CODES } from '@/store/cart.store';
 import { images, icons } from '@/constants';
 
@@ -25,6 +33,7 @@ export default function Cart() {
   const [promoInput, setPromoInput] = useState('');
   const [promoError, setPromoError] = useState('');
   const [showChangePromo, setShowChangePromo] = useState(false);
+  const checkoutSheetRef = useRef<BottomSheet>(null);
 
   const totalPrice = getTotalPrice();
   const discount = getDiscount();
@@ -36,27 +45,16 @@ export default function Cart() {
   const eligibleTotal = getEligibleTotal();
   const eligibleItemIds = new Set(eligibleItems.map((item) => item.id));
 
-  const handleCheckout = () => {
+  const handleCheckout = useCallback(() => {
     if (items.length === 0) {
-      Alert.alert('Empty Cart', 'Please add items to your cart first');
       return;
     }
+    checkoutSheetRef.current?.expand();
+  }, [items.length]);
 
-    // Here you would integrate with payment gateway
-    Alert.alert(
-      'Order Placed!',
-      `Your order of ₹${grandTotal.toFixed(0)} has been placed successfully!${appliedPromo ? `\n\nYou saved ₹${discount} with ${appliedPromo.code}!` : ''}`,
-      [
-        {
-          text: 'OK',
-          onPress: () => {
-            clearCart();
-            router.replace('/(tabs)' as any);
-          },
-        },
-      ]
-    );
-  };
+  const closeCheckoutSheet = useCallback(() => {
+    checkoutSheetRef.current?.close();
+  }, []);
 
   const renderEmptyState = () => (
     <View className="flex-center flex-1 py-10">
@@ -306,6 +304,8 @@ export default function Cart() {
           </>
         )}
       </View>
+
+      <CheckoutSheet ref={checkoutSheetRef} onClose={closeCheckoutSheet} />
     </SafeAreaView>
   );
 }

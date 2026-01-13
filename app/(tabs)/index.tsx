@@ -1,24 +1,55 @@
 import { View, Text, Image, FlatList, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useRef, useCallback, useState } from 'react';
+import BottomSheet from '@gorhom/bottom-sheet';
 
 import { icons, images, offers } from '@/constants';
 import CartButton from '@/components/CartButton';
 import OfferCard from '@/components/OfferCard';
-import AllOffersModal from '@/components/AllOffersModal';
+import AllOffersSheet from '@/components/AllOffersSheet';
+import PromoSheet from '@/components/PromoSheet';
 import { useAuthStore } from '@/store/auth.store';
+import { Offer } from '@/types';
 
 export default function Home() {
   const { user } = useAuthStore();
-  const [showAllOffers, setShowAllOffers] = useState(false);
+  const offersSheetRef = useRef<BottomSheet>(null);
+  const promoSheetRef = useRef<BottomSheet>(null);
+  const [selectedOffer, setSelectedOffer] = useState<Offer | null>(null);
+
+  const openOffersSheet = useCallback(() => {
+    offersSheetRef.current?.expand();
+  }, []);
+
+  const closeOffersSheet = useCallback(() => {
+    offersSheetRef.current?.close();
+  }, []);
+
+  const handlePromoPress = useCallback((offer: Offer) => {
+    setSelectedOffer(offer);
+    promoSheetRef.current?.expand();
+  }, []);
+
+  const closePromoSheet = useCallback(() => {
+    promoSheetRef.current?.close();
+  }, []);
+
+  const navigateToSearch = useCallback(() => {
+    if (selectedOffer) {
+      router.push({
+        pathname: '/(tabs)/search',
+        params: { category: selectedOffer.filterCategory || '' },
+      });
+    }
+  }, [selectedOffer]);
 
   return (
     <SafeAreaView className="bg-white-100 flex-1">
       <FlatList
         data={offers}
         keyExtractor={(item) => item.id.toString()}
-        renderItem={({ item }) => <OfferCard offer={item} />}
+        renderItem={({ item }) => <OfferCard offer={item} onPromoPress={handlePromoPress} />}
         contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 120 }}
         showsVerticalScrollIndicator={false}
         ListHeaderComponent={() => (
@@ -77,7 +108,7 @@ export default function Home() {
             {/* Offers Section Title */}
             <View className="flex-between mb-2 flex-row">
               <Text className="h3-bold text-dark-100">Special Offers</Text>
-              <TouchableOpacity onPress={() => setShowAllOffers(true)}>
+              <TouchableOpacity onPress={openOffersSheet}>
                 <Text className="paragraph-semibold text-primary">See All</Text>
               </TouchableOpacity>
             </View>
@@ -85,7 +116,18 @@ export default function Home() {
         )}
       />
 
-      <AllOffersModal visible={showAllOffers} onClose={() => setShowAllOffers(false)} />
+      <AllOffersSheet ref={offersSheetRef} onClose={closeOffersSheet} />
+      
+      {selectedOffer && (
+        <PromoSheet
+          ref={promoSheetRef}
+          onClose={closePromoSheet}
+          onBrowse={navigateToSearch}
+          discount={selectedOffer.discount}
+          promoCode={selectedOffer.promoCode || ''}
+          category={selectedOffer.filterCategory}
+        />
+      )}
     </SafeAreaView>
   );
 }
