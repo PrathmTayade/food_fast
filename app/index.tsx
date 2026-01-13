@@ -1,36 +1,22 @@
-import { Stack, Link } from 'expo-router';
+import { Redirect } from 'expo-router';
+import { useAuthStore } from '@/store/auth.store';
+import { View, ActivityIndicator } from 'react-native';
 
-import { View } from 'react-native';
+export default function Index() {
+  const { isAuthenticated, isLoading } = useAuthStore();
 
+  if (isLoading) {
+    return (
+      <View className="flex-1 items-center justify-center bg-white">
+        <ActivityIndicator size="large" color="#FE8C00" />
+      </View>
+    );
+  }
 
-import { Button } from '@/components/Button';
-import { Container } from '@/components/Container';
-import { ScreenContent } from '@/components/ScreenContent';
+  // Redirect based on authentication state
+  if (isAuthenticated) {
+    return <Redirect href={'/(tabs)' as any} />;
+  }
 
-
-
-export default function Home() {
-  return (
-    
-      <View className={styles.container}>
-    
-      <Stack.Screen options={{ title: 'Home' }} />
-      <Container>
-        <ScreenContent path="app/index.tsx" title="Home">
-        
-        </ScreenContent>
-        <Link href={{ pathname: '/details', params: { name: 'Dan' } }} asChild>
-          
-              <Button title="Show Details" />
-          
-        </Link>
-      </Container>
-    </View>
-  );
+  return <Redirect href={'/(auth)/sign-in' as any} />;
 }
-
-
-const styles = {
-  container: "flex flex-1 bg-white",
-}
-

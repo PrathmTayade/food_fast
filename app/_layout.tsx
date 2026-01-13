@@ -3,11 +3,14 @@ import '../global.css';
 import { Stack, SplashScreen } from 'expo-router';
 import { useFonts } from 'expo-font';
 import { useEffect } from 'react';
+import { useAuthStore } from '@/store/auth.store';
 
 // Prevent splash screen from auto-hiding
 SplashScreen.preventAutoHideAsync();
 
 export default function Layout() {
+  const { fetchAuthenticatedUser } = useAuthStore();
+
   const [fontsLoaded, error] = useFonts({
     'Quicksand-Bold': require('../assets/fonts/Quicksand-Bold.ttf'),
     'Quicksand-Medium': require('../assets/fonts/Quicksand-Medium.ttf'),
@@ -23,10 +26,18 @@ export default function Layout() {
     if (fontsLoaded) {
       console.log('Fonts loaded successfully');
       SplashScreen.hideAsync();
+      // Check if user is authenticated
+      fetchAuthenticatedUser();
     }
-  }, [fontsLoaded, error]);
+  }, [fontsLoaded, error, fetchAuthenticatedUser]);
 
   if (!fontsLoaded && !error) return null;
 
-  return <Stack />;
+  return (
+    <Stack screenOptions={{ headerShown: false }}>
+      <Stack.Screen name="(auth)" />
+      <Stack.Screen name="(tabs)" />
+      <Stack.Screen name="details" />
+    </Stack>
+  );
 }
