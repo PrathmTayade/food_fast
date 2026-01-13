@@ -17,7 +17,7 @@ const CheckoutSheet = forwardRef<BottomSheet, CheckoutSheetProps>(({ onClose }, 
     const orderTotal = getFinalPrice();
     clearCart();
     onClose();
-    
+
     // Show order confirmation
     setTimeout(() => {
       Alert.alert(

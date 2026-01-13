@@ -117,7 +117,7 @@ export default function Home() {
       />
 
       <AllOffersSheet ref={offersSheetRef} onClose={closeOffersSheet} />
-      
+
       {selectedOffer && (
         <PromoSheet
           ref={promoSheetRef}
